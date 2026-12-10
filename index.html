@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Soft Count</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f5f5f7,#000);--card:light-dark(#fff,#1c1c1e);
+--ink:light-dark(#1d1d1f,#f5f5f7);--sub:light-dark(#6e6e73,#a1a1a6);--line:light-dark(#d2d2d7,#3a3a3c);
+--accent:#0071e3}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--ink);
+font:17px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;padding:24px}
+main{width:100%;max-width:440px;background:var(--card);border-radius:22px;padding:40px 36px 32px;
+box-shadow:0 1px 2px rgba(0,0,0,.04),0 12px 40px rgba(0,0,0,.08)}
+h1{font:600 40px/1.05 -apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Arial,sans-serif;
+letter-spacing:-.02em;margin:0 0 10px}
+p{margin:0 0 22px;color:var(--sub)}
+label{display:block;font-size:14px;color:var(--sub);margin-bottom:6px}
+input{width:100%;font:inherit;font-size:17px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;
+background:transparent;color:var(--ink);outline:none}
+input:focus{border-color:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 20%,transparent)}
+button{margin-top:14px;width:100%;font:inherit;font-weight:600;padding:12px;border:0;border-radius:12px;
+background:var(--accent);color:#fff;cursor:pointer;min-height:46px}
+button:disabled{opacity:.6;cursor:progress}
+#msg{min-height:22px;margin:12px 0 0;font-size:14px;color:var(--sub)}
+#msg.err{color:#d70015}
+footer{margin-top:26px;font-size:13px;color:var(--sub)}
+</style>
+</head>
+<body>
+<main>
+<h1>Soft Count</h1>
+<p>Monthly US casino revenue, casino by casino, from every state gaming regulator's public reports, with online casino, sports betting and responsible gaming studies.</p>
+<form id="f" autocomplete="off">
+<label for="pw">Password</label>
+<input id="pw" type="password" autocomplete="current-password" required autofocus>
+<button id="go" type="submit">Open the explorer</button>
+<div id="msg" role="status" aria-live="polite"></div>
+</form>
+<footer>A data project by Matt Watkins. Public government data only.</footer>
+</main>
+<script>
+{
+const ITER = 600000;
+const $ = s => document.querySelector(s);
+const enc = new TextEncoder();
+async function keyFrom(pw, salt) {
+  const base = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({name: 'PBKDF2', hash: 'SHA-256', salt, iterations: ITER}, base,
+    {name: 'AES-GCM', length: 256}, true, ['decrypt']);
+}
+async function open(blob, key) {
+  const iv = blob.slice(16, 28), ct = blob.slice(28);
+  const plain = await crypto.subtle.decrypt({name: 'AES-GCM', iv}, key, ct);
+  const text = await new Response(new Blob([plain]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+  return JSON.parse(text);
+}
+function start(files) {
+  const url = {}, types = {'core.js': 'text/javascript', 'app.js': 'text/javascript', 'data.json': 'application/json', 'report.html': 'text/html'};
+  for (const [n, t] of Object.entries(types)) if (files[n] != null) url[n] = URL.createObjectURL(new Blob([files[n]], {type: t}));
+  const shim = `<script>{const U=${JSON.stringify(url)};const f=window.fetch.bind(window);
+window.fetch=(u,o)=>{const k=String(u).replace(/^\\.\\//,'');return U[k]?f(U[k],o):f(u,o)};
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;
+const k=a.getAttribute('href').replace(/^\\.\\//,'');if(U[k]){e.preventDefault();window.open(U[k],'_blank')}},true);}<\/script>`;
+  let html = files['index.html'].replace('<script src="core.js"><\/script>', shim + `<script src="${url['core.js']}"><\/script>`)
+    .replace('<script src="app.js"><\/script>', `<script src="${url['app.js']}"><\/script>`);
+  document.open(); document.write(html); document.close();
+}
+let blobP = null;
+const getBlob = () => blobP ??= fetch('site.bin', {cache: 'no-cache'}).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.arrayBuffer(); }).then(b => new Uint8Array(b));
+async function tryStored() {
+  let raw; try { raw = sessionStorage.getItem('sc-key'); } catch { return; }
+  if (!raw) return;
+  try {
+    const key = await crypto.subtle.importKey('raw', Uint8Array.from(atob(raw), c => c.charCodeAt(0)), 'AES-GCM', true, ['decrypt']);
+    start(await open(await getBlob(), key));
+  } catch { try { sessionStorage.removeItem('sc-key'); } catch {} }
+}
+$('#f').addEventListener('submit', async e => {
+  e.preventDefault();
+  const btn = $('#go'), msg = $('#msg');
+  btn.disabled = true; msg.className = ''; msg.textContent = 'Unlocking…';
+  try {
+    const blob = await getBlob();
+    const key = await keyFrom($('#pw').value, blob.slice(0, 16));
+    let files;
+    try { files = await open(blob, key); } catch { throw new Error('That password did not work.'); }
+    try { const raw = new Uint8Array(await crypto.subtle.exportKey('raw', key)); sessionStorage.setItem('sc-key', btoa(String.fromCharCode(...raw))); } catch {}
+    msg.textContent = 'Opening…';
+    start(files);
+  } catch (err) {
+    msg.className = 'err'; msg.textContent = err.message.startsWith('HTTP') ? 'The site file did not load (' + err.message + ').' : err.message;
+    btn.disabled = false; $('#pw').select();
+  }
+});
+tryStored();
+}
+</script>
+</body>
+</html>
