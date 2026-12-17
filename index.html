@@ -4,43 +4,85 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="dark">
 <title>Soft Count</title>
+<link rel="preload" as="image" href="hero.jpg">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f5f5f7,#000);--card:light-dark(#fff,#1c1c1e);
---ink:light-dark(#1d1d1f,#f5f5f7);--sub:light-dark(#6e6e73,#a1a1a6);--line:light-dark(#d2d2d7,#3a3a3c);
---accent:#0071e3}
+:root{--ink:#f5f5f7;--sub:#a1a1a6;--quiet:#86868b;--edge:rgba(255,255,255,.14);--action:#0071e3;--link:#2997ff;
+--display:"SF Pro Display",-apple-system,BlinkMacSystemFont,Inter,"Helvetica Neue",Arial,sans-serif;
+--text:"SF Pro Text",-apple-system,BlinkMacSystemFont,Inter,"Helvetica Neue",Arial,sans-serif}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--ink);
-font:17px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;padding:24px}
-main{width:100%;max-width:440px;background:var(--card);border-radius:22px;padding:40px 36px 32px;
-box-shadow:0 1px 2px rgba(0,0,0,.04),0 12px 40px rgba(0,0,0,.08)}
-h1{font:600 40px/1.05 -apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Arial,sans-serif;
-letter-spacing:-.02em;margin:0 0 10px}
-p{margin:0 0 22px;color:var(--sub)}
-label{display:block;font-size:14px;color:var(--sub);margin-bottom:6px}
-input{width:100%;font:inherit;font-size:17px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;
-background:transparent;color:var(--ink);outline:none}
-input:focus{border-color:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 20%,transparent)}
-button{margin-top:14px;width:100%;font:inherit;font-weight:600;padding:12px;border:0;border-radius:12px;
-background:var(--accent);color:#fff;cursor:pointer;min-height:46px}
+html,body{margin:0;background:#000;color:var(--ink);font:17px/1.47 var(--text);letter-spacing:-.022em;-webkit-font-smoothing:antialiased}
+.stage{position:relative;min-height:100svh;display:grid;grid-template-rows:auto 1fr auto;overflow:hidden;isolation:isolate}
+.stage::before{content:"";position:absolute;inset:0;z-index:-2;background:#000 url(hero.jpg) center 40%/cover no-repeat;transform:scale(1.04);animation:settle 2.4s cubic-bezier(.2,.7,.2,1) forwards}
+.stage::after{content:"";position:absolute;inset:0;z-index:-1;background:
+linear-gradient(180deg,rgba(0,0,0,.72) 0%,rgba(0,0,0,.25) 28%,rgba(0,0,0,.45) 55%,rgba(0,0,0,.94) 100%),
+linear-gradient(90deg,rgba(0,0,0,.65) 0%,rgba(0,0,0,0) 60%)}
+@keyframes settle{to{transform:scale(1)}}
+header{display:flex;justify-content:space-between;align-items:center;padding:22px max(4vw,20px)}
+.mark{font:600 19px/1 var(--display);letter-spacing:-.01em}
+.mark span{color:var(--quiet);font-weight:400;margin-left:10px;font-size:15px}
+.tag{font-size:13px;color:var(--sub);border:1px solid var(--edge);border-radius:980px;padding:6px 12px;backdrop-filter:blur(8px)}
+.hero{align-self:end;display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:48px;align-items:end;padding:0 max(4vw,20px) 44px;max-width:1360px;width:100%;margin:0 auto}
+.eyebrow{font:600 17px/1 var(--display);color:var(--sub);margin:0 0 18px}
+h1{font:600 clamp(44px,6.4vw,88px)/1.03 var(--display);letter-spacing:-.025em;margin:0;max-width:13ch;text-wrap:balance}
+.lede{max-width:46ch;margin:22px 0 0;color:var(--quiet);font:400 19px/1.42 var(--text);text-wrap:pretty}
+.lede b{color:var(--ink);font-weight:600}
+.platter{background:rgba(22,22,23,.72);backdrop-filter:blur(24px) saturate(150%);-webkit-backdrop-filter:blur(24px) saturate(150%);border:1px solid var(--edge);border-radius:22px;padding:24px}
+.platter h2{font:600 21px/1.2 var(--display);margin:0 0 4px}
+.platter p{margin:0 0 18px;font-size:14px;line-height:1.43;color:var(--sub)}
+label{display:block;font-size:12px;color:var(--quiet);margin:0 0 6px;letter-spacing:0}
+.field{display:flex;gap:8px}
+input{flex:1;min-width:0;font:inherit;font-size:17px;padding:11px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.45);color:var(--ink);outline:none}
+input:focus-visible{border-color:var(--action);box-shadow:0 0 0 3px rgba(0,113,227,.45)}
+button{font:400 17px/1 var(--text);letter-spacing:-.022em;padding:11px 20px;min-height:44px;border:0;border-radius:980px;background:var(--action);color:#fff;cursor:pointer;white-space:nowrap}
+button:hover{background:#0077ed}button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 button:disabled{opacity:.6;cursor:progress}
-#msg{min-height:22px;margin:12px 0 0;font-size:14px;color:var(--sub)}
-#msg.err{color:#d70015}
-footer{margin-top:26px;font-size:13px;color:var(--sub)}
+#msg{min-height:20px;margin:12px 0 0;font-size:13px;color:var(--sub)}
+#msg.err{color:#ff6961}
+.proof{border-top:1px solid var(--edge);background:rgba(0,0,0,.6)}
+.proof ol{list-style:none;margin:0 auto;padding:22px max(4vw,20px) 26px;max-width:1360px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;counter-reset:n}
+.proof li{counter-increment:n;border-left:1px solid var(--edge);padding-left:16px}
+.proof li::before{content:"0" counter(n);display:block;font-size:12px;color:var(--quiet);margin-bottom:10px;font-variant-numeric:tabular-nums}
+.proof b{display:block;font:600 clamp(26px,2.6vw,36px)/1 var(--display);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.proof span{display:block;margin-top:6px;font-size:13px;line-height:1.35;color:var(--sub)}
+footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:14px max(4vw,20px) 18px;max-width:1360px;margin:0 auto;font-size:12px;color:var(--quiet);letter-spacing:0}
+footer a{color:var(--quiet)}
+@media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr);gap:28px;padding-top:40svh}
+.stage::before{bottom:auto;height:62svh;background-position:60% 35%}
+.stage::after{background:linear-gradient(180deg,rgba(0,0,0,.55) 0%,rgba(0,0,0,.15) 16%,rgba(0,0,0,.7) 34%,#000 52%)}
+.proof ol{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:20px}}
+@media(max-width:600px){.mark span,.tag{display:none}.lede{font-size:17px}.platter{padding:20px}}
+@media(prefers-reduced-motion:reduce){.stage::before{animation:none;transform:none}}
 </style>
 </head>
 <body>
-<main>
-<h1>Soft Count</h1>
-<p>Monthly US casino revenue, casino by casino, from every state gaming regulator's public reports, with online casino, sports betting and responsible gaming studies.</p>
-<form id="f" autocomplete="off">
+<div class="stage">
+<header><div class="mark">Soft Count<span>US casino revenue panel</span></div><div class="tag">Private preview</div></header>
+<main class="hero">
+<div>
+<p class="eyebrow">A data project by Matt Watkins</p>
+<h1>Every casino, every month, every state.</h1>
+<p class="lede">Each state gaming regulator publishes monthly revenue in its own format. <b>Soft Count rebuilds it as one checked, casino-by-casino panel</b>, then studies what moves it: new casinos, online gambling, sports betting, weather and responsible gaming.</p>
+</div>
+<form id="f" class="platter" autocomplete="off">
+<h2>Open the explorer</h2>
+<p>This preview is shared by invitation. Enter the password you were sent.</p>
 <label for="pw">Password</label>
-<input id="pw" type="password" autocomplete="current-password" required autofocus>
-<button id="go" type="submit">Open the explorer</button>
+<div class="field"><input id="pw" type="password" autocomplete="current-password" required autofocus><button id="go" type="submit">Open</button></div>
 <div id="msg" role="status" aria-live="polite"></div>
 </form>
-<footer>A data project by Matt Watkins. Public government data only.</footer>
 </main>
+<section class="proof" aria-label="What is inside">
+<ol>
+<li><b>24</b><span>state regulators, read from their own reports</span></li>
+<li><b>305,717</b><span>monthly figures, each checked against printed totals</span></li>
+<li><b>Jul 1993</b><span>where the history begins</span></li>
+<li><b>14</b><span>states with online casino or sports betting kept apart</span></li>
+</ol>
+<footer><span>Public government data only. Rebuilt monthly.</span><span>Photo: <a href="https://unsplash.com/photos/rows-of-illuminated-slot-machines-in-a-casino-ARsfzAVXNlQ" rel="noopener">Erik Mclean on Unsplash</a></span></footer>
+</section>
+</div>
 <script>
 {
 const ITER = 600000;
